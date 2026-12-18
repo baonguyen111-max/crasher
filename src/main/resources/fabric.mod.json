@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "baocrash-v10",
+  "version": "${version}",
+  "name": "BaoCrasher",
+  "environment": "client",
+  "entrypoints": {
+    "main": ["com.baosmp.baocrashv10.BaoCrash"],
+    "client": ["com.baosmp.baocrashv10.BaoCrashClient"]
+  },
+  "mixins": ["baocrash.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.16.9",
+    "minecraft": "~1.21.4",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
