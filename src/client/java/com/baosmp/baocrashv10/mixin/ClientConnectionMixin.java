@@ -10,15 +10,15 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(ClientConnection.class)
+@Mixin(value = ClientConnection.class, remap = true)
 public class ClientConnectionMixin {
 
-    @Inject(method = "sendInternal", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "sendInternal", at = @At("HEAD"), cancellable = true, require = 0)
     private void bao$onOutgoing(Packet<?> packet, PacketCallbacks callbacks, CallbackInfo ci) {
         if (PacketCapture.observeOutgoing(packet)) ci.cancel();
     }
 
-    @Inject(method = "handlePacket", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "handlePacket", at = @At("HEAD"), cancellable = true, require = 0)
     private static void bao$onIncoming(Packet<?> packet, PacketListener listener, CallbackInfo ci) {
         if (PacketCapture.observeIncoming(packet)) ci.cancel();
     }
