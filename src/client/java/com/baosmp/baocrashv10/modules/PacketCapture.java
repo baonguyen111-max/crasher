@@ -2,19 +2,18 @@ package com.baosmp.baocrashv10.modules;
 
 import com.baosmp.baocrashv10.helpers.PacketHelper;
 import net.minecraft.network.packet.Packet;
-import net.minecraft.network.packet.c2s.play.*;
 
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
-import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.ConcurrentLinkedDeque;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public class PacketCapture {
 
     private static final int MAX = 512;
-    private static final Deque<Packet<?>> outgoing = new ConcurrentLinkedQueue<>();
-    private static final Deque<Packet<?>> incoming = new ConcurrentLinkedQueue<>();
+    private static final Deque<Packet<?>> outgoing = new ConcurrentLinkedDeque<>();
+    private static final Deque<Packet<?>> incoming = new ConcurrentLinkedDeque<>();
 
     private static final AtomicBoolean captureOut = new AtomicBoolean(false);
     private static final AtomicBoolean captureIn  = new AtomicBoolean(false);
@@ -38,10 +37,8 @@ public class PacketCapture {
     }
 
     private static void push(Deque<Packet<?>> q, Packet<?> p) {
-        synchronized (q) {
-            if (q.size() >= MAX) q.pollFirst();
-            q.addLast(p);
-        }
+        if (q.size() >= MAX) q.pollFirst();
+        q.addLast(p);
     }
 
     public static List<Packet<?>> snapshotOut() { return new ArrayList<>(outgoing); }
