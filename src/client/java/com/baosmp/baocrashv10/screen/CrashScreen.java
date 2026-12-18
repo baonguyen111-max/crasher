@@ -26,7 +26,6 @@ public class CrashScreen extends Screen {
         int cx = width / 2;
         int cy = height / 2;
 
-        // 8 tab gọn 1 hàng
         int tabW = 72;
         int totalW = tabW * TABS.length;
         int startX = cx - totalW / 2;
@@ -162,17 +161,23 @@ public class CrashScreen extends Screen {
 
     @Override
     public void render(DrawContext ctx, int mx, int my, float d) {
-        // Nền tối
         ctx.fill(0, 0, width, height, 0xCC000000);
 
-        // Banner căn giữa phía trên
-        int bw = Math.min(width - 40, 480);
-        int bh = bw / 3;
+        // Banner: vẽ nền theo tỉ lệ 21:9 (ảnh gốc), có fallback
+        int bw = Math.min(width - 40, 420);
+        int bh = (int) (bw / 2.33f);
         int bx = (width - bw) / 2;
-        int by = Math.max(10, (height / 2 - 120) - bh);
-        ctx.drawTexture(BANNER, bx, by, 0, 0, bw, bh, bw, bh);
+        int by = Math.max(8, (height / 2 - 120) - bh);
 
-        // Khung nội dung
+        try {
+            ctx.drawTexture(BANNER, bx, by, 0, 0, bw, bh, bw, bh);
+        } catch (Throwable ignored) {
+            // thiếu ảnh → vẽ dải màu thay thế
+            ctx.fill(bx, by, bx + bw, by + bh, 0x661E1B4B);
+            ctx.drawCenteredTextWithShadow(textRenderer,
+                "\u00a7dBaoCrasher", bx + bw / 2, by + bh / 2, 0xFFFFFF);
+        }
+
         int cx = width / 2, cy = height / 2;
         ctx.fill(cx - 175, cy - 84, cx + 175, cy + 210, 0xDD0B0D10);
         ctx.drawBorder(cx - 175, cy - 84, 350, 294, 0xFF00FFFF);
