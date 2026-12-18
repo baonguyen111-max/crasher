@@ -15,15 +15,11 @@ public class ClientConnectionMixin {
 
     @Inject(method = "sendInternal", at = @At("HEAD"), cancellable = true)
     private void bao$onOutgoing(Packet<?> packet, PacketCallbacks callbacks, CallbackInfo ci) {
-        if (PacketCapture.observeOutgoing(packet)) {
-            ci.cancel();
-        }
+        if (PacketCapture.observeOutgoing(packet)) ci.cancel();
     }
 
     @Inject(method = "handlePacket", at = @At("HEAD"), cancellable = true)
     private static void bao$onIncoming(Packet<?> packet, PacketListener listener, CallbackInfo ci) {
-        if (PacketCapture.observeIncoming(packet)) {
-            ci.cancel();
-        }
+        if (PacketCapture.observeIncoming(packet)) ci.cancel();
     }
 }
