@@ -53,11 +53,4 @@ public class PacketCapture {
         try { PacketHelper.send(p); }
         finally { bypass.set(false); }
     }
-
-    public static boolean isInventoryPacket(Packet<?> p) {
-        return p instanceof ClickSlotC2SPacket
-            || p instanceof CreativeInventoryActionC2SPacket
-            || p instanceof CloseHandledScreenC2SPacket
-            || p instanceof ButtonClickC2SPacket;
-    }
 }
