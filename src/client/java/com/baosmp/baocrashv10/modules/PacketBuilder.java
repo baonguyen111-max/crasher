@@ -8,6 +8,8 @@ import net.minecraft.network.packet.c2s.play.ClickSlotC2SPacket;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.slot.SlotActionType;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -15,7 +17,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * PacketBuilder — emits ClickSlot sequences with refresh per step.
- * (Stub — full impl ở phần 2)
  */
 public class PacketBuilder {
 
@@ -32,11 +33,29 @@ public class PacketBuilder {
         if (s != null) s.shutdownNow();
     }
 
+    public static List<ClickSlotC2SPacket> buildSequence(int[] slots, SlotActionType action, int repeat) {
+        List<ClickSlotC2SPacket> out = new ArrayList<>();
+        if (mc.player == null) return out;
+        ScreenHandler h = mc.player.currentScreenHandler;
+        if (h == null) return out;
+        for (int i = 0; i < repeat; i++) {
+            for (int s : slots) {
+                if (s < 0 || s >= h.slots.size()) continue;
+                ItemStack st = h.getSlot(s).getStack();
+                out.add(new ClickSlotC2SPacket(
+                    h.syncId, h.getRevision(), s, 0, action, st, Int2ObjectMaps.emptyMap()));
+            }
+        }
+        return out;
+    }
+
     public static void send(int[] slots, SlotActionType action, int repeat, int delayMs) {
         if (running.get()) stop();
         if (!running.compareAndSet(false, true)) return;
         sched = Executors.newSingleThreadScheduledExecutor(r -> {
-            Thread t = new Thread(r, "BaoCrasher-PacketBuilder"); t.setDaemon(true); return t;
+            Thread t = new Thread(r, "BaoCrasher-PacketBuilder");
+            t.setDaemon(true);
+            return t;
         });
         final long[] idx = {0};
         final int total = slots.length * repeat;
@@ -54,6 +73,39 @@ public class PacketBuilder {
                 ItemStack st = h.getSlot(slot).getStack();
                 PacketCapture.sendBypass(new ClickSlotC2SPacket(
                     h.syncId, h.getRevision(), slot, 0, action,
+                    st, Int2ObjectMaps.emptyMap()));
+            });
+        }, 0, delayMs, TimeUnit.MILLISECONDS);
+    }
+
+    /** Mixed action sequence — alternate PICKUP / QUICK_MOVE / PICKUP_ALL / THROW. */
+    public static void sendMixed(int slot, int delayMs) {
+        SlotActionType[] acts = {
+            SlotActionType.PICKUP, SlotActionType.QUICK_MOVE,
+            SlotActionType.PICKUP_ALL, SlotActionType.THROW
+        };
+        if (running.get()) stop();
+        if (!running.compareAndSet(false, true)) return;
+        sched = Executors.newSingleThreadScheduledExecutor(r -> {
+            Thread t = new Thread(r, "BaoCrasher-PacketBuilder-Mix");
+            t.setDaemon(true);
+            return t;
+        });
+        final long[] idx = {0};
+        final int total = 40;
+
+        sched.scheduleWithFixedDelay(() -> {
+            if (!running.get() || !PacketHelper.isConnected()) { stop(); return; }
+            if (idx[0] >= total) { stop(); return; }
+            final long step = idx[0]++;
+            PacketHelper.onClient(() -> {
+                if (mc.player == null) return;
+                ScreenHandler h = mc.player.currentScreenHandler;
+                if (h == null || slot < 0 || slot >= h.slots.size()) return;
+                ItemStack st = h.getSlot(slot).getStack();
+                SlotActionType act = acts[(int) (step % acts.length)];
+                PacketCapture.sendBypass(new ClickSlotC2SPacket(
+                    h.syncId, h.getRevision(), slot, 0, act,
                     st, Int2ObjectMaps.emptyMap()));
             });
         }, 0, delayMs, TimeUnit.MILLISECONDS);
