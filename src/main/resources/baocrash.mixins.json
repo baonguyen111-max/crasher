@@ -3,5 +3,5 @@
   "package": "com.baosmp.baocrashv10.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": ["ClientConnectionMixin"],
-  "injectors": { "defaultRequire": 1 }
+  "injectors": { "defaultRequire": 0 }
 }
