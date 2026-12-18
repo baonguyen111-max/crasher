@@ -11,7 +11,7 @@
   "mixins": ["baocrash.mixins.json"],
   "depends": {
     "fabricloader": ">=0.16.9",
-    "minecraft": "~1.21.4",
+    "minecraft": ">=1.21.10",
     "java": ">=21",
     "fabric-api": "*"
   }
