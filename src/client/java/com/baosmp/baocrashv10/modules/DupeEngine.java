@@ -19,7 +19,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public class DupeEngine {
 
     private static final MinecraftClient mc = MinecraftClient.getInstance();
-    private static final AtomicBoolean engineActive = new AtomicBoolean(false);
+    private static final AtomicBoolean engineActive = new AtomicBoolean(true);
     private static final ScheduledExecutorService queue =
         Executors.newSingleThreadScheduledExecutor();
 
