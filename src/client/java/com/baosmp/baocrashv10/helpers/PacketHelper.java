@@ -18,7 +18,7 @@ public class PacketHelper {
 
     public static void sendCmd(String command) {
         if (mc.player == null) return;
-        mc.player.networkHandler.sendCommand(command);
+        mc.player.networkHandler.sendChatCommand(command);
     }
 
     public static void sendChat(String message) {
