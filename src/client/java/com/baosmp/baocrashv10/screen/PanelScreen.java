@@ -245,7 +245,7 @@ public class PanelScreen extends Screen {
         int by = Math.max(8, (height / 2 - 120) - bh);
 
         try {
-            ctx.drawTexture(BANNER, bx, by, 0, 0, bw, bh, bw, bh);
+            ctx.drawTexture(net.minecraft.client.gl.RenderPipelines.GUI_TEXTURED, BANNER, bx, by, 0f, 0f, bw, bh, bw, bh);
         } catch (RuntimeException e) {
             ctx.fill(bx, by, bx + bw, by + bh, 0x661E1B4B);
             ctx.drawCenteredTextWithShadow(textRenderer,
