@@ -180,7 +180,7 @@ public class CrashScreen extends Screen {
 
         int cx = width / 2, cy = height / 2;
         ctx.fill(cx - 175, cy - 84, cx + 175, cy + 210, 0xDD0B0D10);
-        ctx.drawBorder(cx - 175, cy - 84, 350, 294, 0xFF00FFFF);
+        ctx.renderOutline(cx - 175, cy - 84, 350, 294, 0xFF00FFFF);
 
         ctx.drawCenteredTextWithShadow(textRenderer,
             "\u00a7bBaoCrasher \u00a77| \u00a7fF4 to toggle",
