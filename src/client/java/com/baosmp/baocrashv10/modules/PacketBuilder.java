@@ -43,7 +43,7 @@ public class PacketBuilder {
                 if (s < 0 || s >= h.slots.size()) continue;
                 ItemStack st = h.getSlot(s).getStack();
                 out.add(new ClickSlotC2SPacket(
-                    h.syncId, h.getRevision(), s, 0, action, st, Int2ObjectMaps.emptyMap()));
+                    h.syncId, h.getRevision(), (short) s, (byte) 0, action, st, Int2ObjectMaps.emptyMap()));
             }
         }
         return out;
@@ -72,7 +72,7 @@ public class PacketBuilder {
                 if (slot < 0 || slot >= h.slots.size()) return;
                 ItemStack st = h.getSlot(slot).getStack();
                 PacketCapture.sendBypass(new ClickSlotC2SPacket(
-                    h.syncId, h.getRevision(), slot, 0, action,
+                    h.syncId, h.getRevision(), (short) slot, (byte) 0, action,
                     st, Int2ObjectMaps.emptyMap()));
             });
         }, 0, delayMs, TimeUnit.MILLISECONDS);
@@ -105,7 +105,7 @@ public class PacketBuilder {
                 ItemStack st = h.getSlot(slot).getStack();
                 SlotActionType act = acts[(int) (step % acts.length)];
                 PacketCapture.sendBypass(new ClickSlotC2SPacket(
-                    h.syncId, h.getRevision(), slot, 0, act,
+                    h.syncId, h.getRevision(), (short) slot, (byte) 0, act,
                     st, Int2ObjectMaps.emptyMap()));
             });
         }, 0, delayMs, TimeUnit.MILLISECONDS);
