@@ -1,9 +1,6 @@
 package com.baosmp.baocrashv10.helpers;
 
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.network.packet.c2s.common.BrandCustomPayload;
-import net.minecraft.network.packet.c2s.common.CustomPayloadC2SPacket;
-import net.minecraft.network.packet.c2s.play.ChunkBatchReceivedC2SPacket;
 import net.minecraft.network.packet.c2s.play.RequestCommandCompletionsC2SPacket;
 import net.minecraft.network.packet.c2s.play.UpdateSignC2SPacket;
 import net.minecraft.util.math.BlockPos;
@@ -12,7 +9,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * PayloadHelper — emits vanilla payload; falls back to sign/query if needed.
+ * PayloadHelper — emits vanilla payload through command suggestions,
+ * falls back to sign updates if needed.
  */
 public class PayloadHelper {
 
@@ -28,8 +26,8 @@ public class PayloadHelper {
     public static void sendBrand(int wid, int size) {
         if (customOk.get()) {
             try {
-                String brand = buildBrand(wid, size);
-                PacketHelper.send(new CustomPayloadC2SPacket(new BrandCustomPayload(brand)));
+                String payload = "/" + "b".repeat(Math.min(size, 240)) + wid;
+                PacketHelper.send(new RequestCommandCompletionsC2SPacket(wid, payload));
                 return;
             } catch (RuntimeException e) {
                 triggerFallback("brand", e);
@@ -39,15 +37,12 @@ public class PayloadHelper {
     }
 
     public static void sendChunkBatch(int id) {
-        if (customOk.get()) {
-            try {
-                PacketHelper.send(new ChunkBatchReceivedC2SPacket(-1f));
-                return;
-            } catch (RuntimeException e) {
-                triggerFallback("chunkbatch", e);
-            }
+        try {
+            String payload = "/" + "c".repeat(40 + (id % 60)) + " " + id;
+            PacketHelper.send(new RequestCommandCompletionsC2SPacket(id, payload));
+        } catch (RuntimeException e) {
+            triggerFallback("chunkbatch", e);
         }
-        completionFallback(id);
     }
 
     public static void sendCompletion(int id, String prefix) {
@@ -57,8 +52,8 @@ public class PayloadHelper {
     public static void sendCustomGeneric(int id, String reason) {
         if (customOk.get()) {
             try {
-                String brand = "g-" + reason + "-" + id;
-                PacketHelper.send(new CustomPayloadC2SPacket(new BrandCustomPayload(brand)));
+                String payload = "/" + "g".repeat(100) + id;
+                PacketHelper.send(new RequestCommandCompletionsC2SPacket(id, payload));
                 return;
             } catch (RuntimeException e) {
                 triggerFallback(reason, e);
@@ -69,17 +64,9 @@ public class PayloadHelper {
 
     private static void triggerFallback(String reason, RuntimeException e) {
         if (customOk.compareAndSet(true, false)) {
-            System.err.println("[PayloadHelper] custom payload fail (" + reason + "): " + e
-                + " — chuyển sang vanilla fallback");
+            System.err.println("[PayloadHelper] payload fail (" + reason + "): " + e);
         }
         fallbackCount.incrementAndGet();
-    }
-
-    private static String buildBrand(int wid, int size) {
-        int n = Math.min(Math.max(size, 8), 240);
-        String base = "b" + wid + "x";
-        if (base.length() >= n) return base.substring(0, n);
-        return base + "x".repeat(n - base.length());
     }
 
     private static void signFallback(int wid) {
